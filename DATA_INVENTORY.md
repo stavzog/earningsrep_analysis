@@ -149,6 +149,33 @@ were filled.
   percentiles are −88% and +221%).
 - Missing surprise set to 0: 250 eligible events (2.0%).
 
+## Transcript sections
+
+```sh
+python scripts/split_transcript_sections.py
+```
+
+Output: `data/interim/transcript_sections.parquet`, one row per transcript
+(33,362), with the three section texts, segment and word counts, `split_note`,
+and `unknown_speaker_segments`. The split rule is described in `HANDOFF.md` §4.
+
+| Split note | Transcripts | Eligible events | Meaning |
+| --- | ---: | ---: | --- |
+| none (fully split) | 32,220 | 12,099 | All three sections are non-empty. |
+| `no_qa_found` | 611 | 183 | No Q&A start found; the whole call is prepared remarks. |
+| `no_analyst_segments` | 374 | 241 | Q&A found, but no speaker was identified as an analyst. |
+| `no_speech_segments` | 128 | 1 | `structured_content` is empty or contains only lists. |
+| `no_management_answers` | 29 | 15 | Q&A found, but no management answers. |
+
+- Q&A segments from unknown speakers treated as management: 79,352 in 10,827
+  calls. A sample shows these are mostly executives who only join for Q&A; a
+  few are analysts whose name the operator wrote differently (e.g. `TimNollen`).
+- Median words in fully split calls: prepared remarks 3,127, analyst questions
+  1,422, management answers 3,790.
+- Hand-check: 20 random calls were reviewed. Roles were correct in 18. Two
+  have minor issues: `L` 2022 (a call with no operator) shows no analysts, and
+  one `PPL` 2019 speaker named `,` is counted as management.
+
 ## Known limitation
 
 Excluding companies without price history may introduce survivorship bias. The

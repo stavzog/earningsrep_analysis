@@ -40,3 +40,13 @@ python scripts/match_eps_to_events.py
   writes the capped surprise feature to `data/interim/event_eps.parquet`.
 
 All outputs are Git-ignored.
+
+## Split transcripts into sections
+
+```sh
+python scripts/split_transcript_sections.py
+```
+
+Writes prepared remarks, analyst questions, and management answers for every
+transcript to the Git-ignored `data/interim/transcript_sections.parquet`, and
+prints summary counts plus 20 sample calls for hand-checking.
