@@ -98,7 +98,12 @@ exclude the event as `suspicious_call_timestamp`.
    - **Analyst questions:** analyst segments during the Q&A
    - **Management answers:** management segments during the Q&A
    - Drop operator segments (the operator usually announces the start of the Q&A, which is a good split marker)
-   - **[OPEN] This is the hardest heuristic.** Possible signals: the operator says something like "question-and-answer session" or "first question comes from…"; speaker names that match the analysts the operator introduced; names that show up in the prepared remarks are management. Build it, validate it by hand on about 20 calls, and log how many calls fail to split (drop or flag them).
+   - Implemented in `scripts/split_transcript_sections.py` (all transcripts):
+     - Participant lists (speakers `Executives`, `Company Representatives`, `Analysts`) and `TRANSCRIPT SPONSOR` / `Presentation` segments are not speech; the lists are used to identify roles.
+     - The Q&A starts at the first operator segment after management has spoken that matches a Q&A phrase (e.g. "question-and-answer", "[Operator Instructions]", "first question", "question comes from"). Calls without an operator start the Q&A at the first `Q -`/`A -` speaker.
+     - Q&A roles, in order: `Unidentified Analyst` or `Q -` → analyst; `Unidentified Company Representative`, `A -`, a prepared-remarks speaker, or a name in the management list → management; a name in the analyst list or introduced by the operator → analyst; anyone else → management (counted as unknown). Firm suffixes such as "Jane Doe - Acme" are ignored when matching names.
+     - Calls with no detected Q&A keep the whole call as prepared remarks with empty Q&A sections, and record `split_note = no_qa_found`.
+     - The `[Operator Instructions]` placeholder is removed from section text.
 
 ---
 
