@@ -64,3 +64,15 @@ Scores every eligible event's call plus its 4 previous calls with
 Writes 15 features per call to `data/interim/finbert_features.parquet`. The full
 run took about 6 hours on an Apple M3 (plugged in, Low Power Mode off).
 Add `--max-calls 50` for a quick test.
+
+## Build model datasets
+
+```sh
+python scripts/build_model_datasets.py
+```
+
+Joins labels, EPS surprise and FinBERT features into
+`data/processed/model_inputs.parquet` (current-call inputs plus tone change)
+and `data/processed/windows_{train,validation,test}.npz` (4-call GRU windows
+with a mask). Run after `finbert_features.py`. No scaling is applied; fit any
+scaling on the training split only.
