@@ -47,6 +47,58 @@ def split_name(year):
     return "test"
 
 
+def load_eps():
+    eps = pd.read_parquet(EPS_PATH)
+    eps = eps[["symbol", *EPS_COLUMNS]].rename(columns=EPS_COLUMNS)
+    eps["eps_date"] = to_et_date(eps["eps_date"])
+    return eps
+
+
+def match_eps(calls, eps, key):
+    """Match each call (columns key, symbol, call_date) to one EPS row.
+
+    Returns the calls with the EPS fields, eps_match_status and the model
+    input columns, plus the set of unmatched keys with EPS just after the call.
+    """
+    eps = eps.drop_duplicates()
+    pairs = calls[[key, "symbol", "call_date"]].merge(eps, on="symbol")
+    days_before_call = (pairs["call_date"] - pairs["eps_date"]).dt.days
+    after_call_only = set(
+        pairs.loc[days_before_call.between(-MATCH_WINDOW_DAYS, -1), key]
+    )
+
+    # Keep the closest EPS date inside the window. If several different rows
+    # share that date, the match is ambiguous and none of them is used.
+    candidates = pairs.loc[days_before_call.between(0, MATCH_WINDOW_DAYS)]
+    closest = candidates.groupby(key)["eps_date"].transform("max")
+    candidates = candidates.loc[candidates["eps_date"] == closest]
+    rows_per_call = candidates[key].value_counts()
+    ambiguous_ids = set(rows_per_call.index[rows_per_call > 1])
+    matched = candidates.loc[~candidates[key].isin(ambiguous_ids)]
+
+    result = calls.merge(
+        matched[[key, "eps_date", *FIELDS]],
+        on=key,
+        how="left",
+    )
+    result["eps_match_status"] = "matched"
+    result.loc[result["eps_date"].isna(), "eps_match_status"] = (
+        "no_eps_row_near_call"
+    )
+    result.loc[result[key].isin(ambiguous_ids), "eps_match_status"] = (
+        "ambiguous_eps_match"
+    )
+    result.loc[~result["symbol"].isin(set(eps["symbol"])), "eps_match_status"] = (
+        "no_eps_history_for_ticker"
+    )
+
+    result["eps_surprise_missing"] = result["surprise_pct"].isna()
+    result["eps_surprise_feature"] = (
+        result["surprise_pct"].clip(-SURPRISE_CAP, SURPRISE_CAP).fillna(0)
+    )
+    return result, after_call_only
+
+
 def main():
     events = pd.read_parquet(
         ELIGIBLE_PATH,
@@ -56,48 +108,10 @@ def main():
     events["year"] = events["call_date"].dt.year
     events["split"] = events["year"].map(split_name)
 
-    eps = pd.read_parquet(EPS_PATH)
-    eps = eps[["symbol", *EPS_COLUMNS]].rename(columns=EPS_COLUMNS)
-    eps["eps_date"] = to_et_date(eps["eps_date"])
+    eps = load_eps()
     duplicate_rows = eps.duplicated().sum()
-    eps = eps.drop_duplicates()
-
-    pairs = events[["event_id", "symbol", "call_date"]].merge(eps, on="symbol")
-    days_before_call = (pairs["call_date"] - pairs["eps_date"]).dt.days
-    after_call_only = set(
-        pairs.loc[days_before_call.between(-MATCH_WINDOW_DAYS, -1), "event_id"]
-    )
-
-    # Keep the closest EPS date inside the window. If several different rows
-    # share that date, the match is ambiguous and none of them is used.
-    candidates = pairs.loc[days_before_call.between(0, MATCH_WINDOW_DAYS)]
-    closest = candidates.groupby("event_id")["eps_date"].transform("max")
-    candidates = candidates.loc[candidates["eps_date"] == closest]
-    rows_per_event = candidates["event_id"].value_counts()
-    ambiguous_ids = set(rows_per_event.index[rows_per_event > 1])
-    matched = candidates.loc[~candidates["event_id"].isin(ambiguous_ids)]
-
-    result = events.merge(
-        matched[["event_id", "eps_date", *FIELDS]],
-        on="event_id",
-        how="left",
-    )
     tickers_with_eps = set(eps["symbol"])
-    result["eps_match_status"] = "matched"
-    result.loc[result["eps_date"].isna(), "eps_match_status"] = (
-        "no_eps_row_near_call"
-    )
-    result.loc[result["event_id"].isin(ambiguous_ids), "eps_match_status"] = (
-        "ambiguous_eps_match"
-    )
-    result.loc[~result["symbol"].isin(tickers_with_eps), "eps_match_status"] = (
-        "no_eps_history_for_ticker"
-    )
-
-    result["eps_surprise_missing"] = result["surprise_pct"].isna()
-    result["eps_surprise_feature"] = (
-        result["surprise_pct"].clip(-SURPRISE_CAP, SURPRISE_CAP).fillna(0)
-    )
+    result, after_call_only = match_eps(events, eps, "event_id")
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     result.drop(columns=["call_date"]).to_parquet(OUTPUT_PATH, index=False)

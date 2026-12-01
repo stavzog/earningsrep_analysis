@@ -202,6 +202,34 @@ python scripts/finbert_features.py
   negative `AMGN` 2021 answer chunk (0.51 negative) is cautious about guidance
   but not bad news.
 
+## Model datasets
+
+```sh
+python scripts/build_model_datasets.py
+```
+
+- `data/processed/model_inputs.parquet`: one row per eligible event (12,539)
+  with the 16 inputs (15 FinBERT features plus `eps_surprise_feature`),
+  `tone_change`, `has_previous_call`, `eps_surprise_missing`, label and split.
+- `data/processed/windows_{train,validation,test}.npz`: `X (n, 4, 16)` with the
+  oldest call first and the event's call last, `mask (n, 4)`, `y` (1 = `UP`),
+  `event_id` and `feature_names`.
+
+| Split | Events | `UP` | `DOWN` | Padded windows | No previous call | EPS missing |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Train | 9,261 | 4,699 | 4,562 | 300 | 97 | 216 |
+| Validation | 1,258 | 645 | 613 | 12 | 6 | 14 |
+| Test | 2,020 | 1,013 | 1,007 | 14 | 4 | 20 |
+
+- Previous calls in the window: 3 for 12,213 events, 2 for 108, 1 for 111,
+  none for 107.
+- 2,333 previous calls are not eligible events. EPS is matched to them with
+  the same rule; 128 (5.5%) have no EPS row near the call and get 0.
+- Tone change (train): mean 0.001, standard deviation 0.123.
+- Checks: unique events, no missing inputs, padded steps are 0, each window's
+  last step equals the event's inputs, and every previous call is timed before
+  the event's call. Three events were hand-checked.
+
 ## Known limitation
 
 Excluding companies without price history may introduce survivorship bias. The
@@ -213,3 +241,9 @@ belong to the same company. Requiring prices on the event date and previous
 trading date prevents many bad matches, but it cannot detect every case of
 ticker reuse. Suspicious ticker histories should be checked manually, and this
 identity limitation should be reported with the results.
+
+Some transcripts are filed under the wrong company. For example, three `CMI`
+(Cummins) transcripts from 2017–2018 are Meritor calls. One of them, stamped
+2018-05-06, was moved to Cummins' 2018-05-01 release time by the timestamp
+correction. Ordering calls by corrected time keeps windows free of look-ahead,
+but mislabelled transcripts still add noise.

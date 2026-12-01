@@ -123,13 +123,13 @@ exclude the event as `suspicious_call_timestamp`.
 
 - Include EPS as the 16th current-call input, as specified in the deck. The source is yfinance earnings history (`EPS Estimate`, `Reported EPS`, `Surprise(%)`).
 - Use yfinance `Surprise(%)`, capped at ±100%. When EPS is missing, set the surprise to 0 (met expectations) and record that it was filled.
-- The project tests whether a change in tone adds information. The deck's FFN-B adds one input for the change in management tone versus the previous call. **[OPEN]** Define which feature represents management tone for this input.
+- The project tests whether a change in tone adds information. The deck's FFN-B adds one input for the change in management tone versus the previous call: the average of the prepared-remarks and management-answers net-tone changes (net tone = mean positive − mean negative). Events without a previous call get 0.
 
 ### 5.3 Sequence construction
 
 - Each call is represented by the same 16 inputs.
 - The GRU uses the company's last four calls in chronological order: an input of shape `(4, 16)`.
-- **[OPEN]** Decide how to handle events without four prior calls (drop them or pad/mask).
+- Events with fewer than three previous calls are kept for every model. Their GRU windows are zero-padded at the oldest steps, with a mask marking real calls. Previous calls can be any earlier transcript for the ticker, eligible or not, ordered by corrected call time. EPS is matched to them with the same rule as for events.
 - Any learned preprocessing, such as scaling, must be fitted on training data only.
 
 ### 5.4 Loughran–McDonald dictionary
@@ -199,7 +199,7 @@ Any additional ablations are **[OPEN]** and should be scoped after the core deck
 ## 10. Reviewer feedback this design addresses (keep these traceable)
 
 1. The prediction target comes from the stock's return relative to RSP; FinBERT supplies text features, not labels.
-2. Inputs are per-section FinBERT sentiment summaries plus EPS. The exact per-section feature aggregation remains **[OPEN]** (§5.1).
+2. Inputs are per-section FinBERT sentiment summaries plus EPS (§5.1).
 3. The model comparison tests current-call inputs, an explicit management-tone-change input, and a four-call GRU sequence (§7).
 
 ---
