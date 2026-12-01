@@ -114,9 +114,10 @@ exclude the event as `suspicious_call_timestamp`.
 - Split each earnings call into prepared remarks, analyst questions, and management answers (§4).
 - Split section text into sentence-preserving chunks of **about 128 tokens**, as described in the pitch deck.
 - Run frozen `ProsusAI/finbert` on each chunk to obtain positive, negative, and neutral probabilities.
-- The deck specifies **five sentiment values per section**, or 15 sentiment inputs per call, plus EPS as the 16th input. It also mentions average and worst-chunk sentiment. **[OPEN]** Define the exact five values and how chunk scores are aggregated before implementation.
-- **[VERIFY]** Confirm FinBERT's output label order using `model.config.id2label`.
-- Cache per-chunk results to disk (for example, Parquet); this is an expensive step and should be reproducible.
+- The deck specifies **five sentiment values per section**, or 15 sentiment inputs per call, plus EPS as the 16th input. The five values are: mean positive, mean negative and mean neutral probability across chunks; the standard deviation of chunk net tone (positive − negative, population std, 0 for a single chunk); and the share of chunks whose top label is negative. An empty section gets 0 for all five.
+- FinBERT's label order is `{0: positive, 1: negative, 2: neutral}` (`model.config.id2label`, checked by the script on every run).
+- Scored calls: every eligible event plus up to 4 previous calls for the same ticker, which the GRU needs (§5.3).
+- Per-chunk results are cached in `data/interim/finbert_chunks/` (`scripts/finbert_features.py`).
 
 ### 5.2 Earnings surprise and call-to-call change
 
