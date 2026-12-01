@@ -84,7 +84,7 @@ def score(chunks, tokenizer, model, device):
     results = []
     for start in range(0, len(chunks), BATCH_SIZE):
         batch = [
-            tokenizer.build_inputs_with_special_tokens(tokens)
+            [tokenizer.cls_token_id, *tokens, tokenizer.sep_token_id]
             for tokens in chunks[start:start + BATCH_SIZE]
         ]
         inputs = tokenizer.pad({"input_ids": batch}, return_tensors="pt")
@@ -194,7 +194,11 @@ def main():
     parser.add_argument("--max-calls", type=int, help="score only this many calls")
     args = parser.parse_args()
 
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    device = (
+        "cuda" if torch.cuda.is_available()
+        else "mps" if torch.backends.mps.is_available()
+        else "cpu"
+    )
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
     model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
     model.to(device).eval()
