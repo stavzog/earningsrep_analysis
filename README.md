@@ -76,3 +76,19 @@ Joins labels, EPS surprise and FinBERT features into
 and `data/processed/windows_{train,validation,test}.npz` (4-call GRU windows
 with a mask). Run after `finbert_features.py`. No scaling is applied; fit any
 scaling on the training split only.
+
+## Run the baseline models
+
+Install the logistic-regression dependency and run from the project root:
+
+```sh
+python -m pip install scikit-learn
+python scripts/run_baselines.py
+python -m unittest discover -s tests -v
+```
+
+Runs B0–B3 on the same chronological event splits. B3 maps the capped EPS
+surprise from `[-100, 100]` to `[0, 1]`; it fits logistic regression on the
+training split only. Predictions, metrics and the run configuration are written
+under the Git-ignored `data/processed/` directory. Predictions use `1` for UP
+and `0` for DOWN.

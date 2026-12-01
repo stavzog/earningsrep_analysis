@@ -164,6 +164,26 @@ The reviewer's key point: to claim the GRU's gain comes from **sequential** info
 | **B** | Feedforward network | A plus one explicit management-tone-change input (17 inputs) |
 | **C** | **GRU** | Last four calls in order (4 × 16 inputs) |
 
+### Baseline rules and logistic-regression configuration
+
+- **B0:** generate 50/50 UP/DOWN predictions with fixed seed `42`. Assign draws
+  in sorted `event_id` order so the same events receive the same predictions
+  even if input rows are reordered.
+- **B1:** positive capped `eps_surprise_feature` predicts `UP`; zero or negative
+  predicts `DOWN`. Missing surprises are already filled with zero, so they also
+  predict `DOWN`. Keep those events in the shared evaluation set.
+- **B2:** positive `tone_change` predicts `UP`; zero or negative predicts
+  `DOWN`. An event without a previous call has `tone_change = 0` and predicts
+  `DOWN`.
+- **B3:** use the same 16 current-call inputs as model A. Map capped EPS
+  surprise from `[-100, 100]` to `[0, 1]` with
+  `(surprise + 100) / 200`; this fixed mapping does not use validation or test
+  statistics. Use L2 logistic regression with `C = 1` and a `0.5` probability
+  threshold. Fit model parameters on training data only.
+- All four baselines use the same eligible event rows and chronological splits.
+  Report directional accuracy and class balance; do not select settings using
+  test results.
+
 How to read the results:
 - B > A → the explicit tone-change input helps
 - **C > B → the sequence carries information beyond the single explicit tone-change input.**
