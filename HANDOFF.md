@@ -191,7 +191,9 @@ How to read the results:
 
 Keep comparisons fair: use the same eligible events and splits, and document model configurations and tuning choices.
 
-**[OPEN]** Choose architecture details and a tuning/early-stopping procedure using the validation set. Do not tune against the test set.
+**Feedforward models A and B (decided; issues #10, #14):** PyTorch ReLU MLPs with dropout and one logit output. A uses the 16 B3 inputs; B uses the same 16 plus `tone_change`. EPS is mapped to `[0, 1]` as in B3, then every input is standardized with train-split statistics. A and B share one configuration chosen from a small grid (hidden layers `(32,16)` or `(64,32)`, dropout 0.2 or 0.4, Adam learning rate `1e-3` or `3e-4`; weight decay `1e-4`, batch 256, at most 200 epochs) by the lowest 2023 validation BCE loss averaged over both models and five seeds (0–4). Each run stops early on validation loss (patience 20) and restores its best weights. Test results are read only after selection. Implemented in `scripts/run_feedforward.py`.
+
+**[OPEN]** Choose GRU (model C) architecture details and a tuning/early-stopping procedure using the validation set. Do not tune against the test set.
 
 ### Ablations
 
@@ -203,7 +205,8 @@ Any additional ablations are **[OPEN]** and should be scoped after the core deck
 
 - Primary metric: **directional accuracy** on the 2024–2025 test set.
 - Compare all models on the same held-out test examples.
-- The deck's success criterion is to outperform the baseline models on unseen data. **[OPEN]** Define which comparisons constitute success and whether secondary metrics or uncertainty estimates are required.
+- The deck's success criterion is to outperform the baseline models on unseen data. **[OPEN]** Define which comparisons constitute success and whether secondary metrics are required.
+- Neural models report test accuracy as the mean ± population standard deviation over five training seeds (0–4). Results also list an "always UP" reference accuracy, which is not one of the agreed baselines.
 - Report class balance and per-model test accuracy so results can be interpreted in context.
 
 ---

@@ -92,3 +92,25 @@ surprise from `[-100, 100]` to `[0, 1]`; it fits logistic regression on the
 training split only. Predictions, metrics and the run configuration are written
 under the Git-ignored `data/processed/` directory. Predictions use `1` for UP
 and `0` for DOWN.
+
+## Run the feedforward models (A and B)
+
+```sh
+python -m pip install torch scikit-learn pandas pyarrow
+python scripts/run_feedforward.py
+python -m unittest discover -s tests -v
+```
+
+Trains model A (16 current-call inputs) and model B (the same 16 plus
+`tone_change`) with PyTorch on CPU. A and B share one configuration, picked
+from an 8-point grid by the lowest 2023 validation loss averaged over both
+models and seeds 0–4. Inputs are standardized with train-split statistics only;
+the test split is evaluated only after selection. The full run took about two
+minutes on a laptop CPU. Pass `--data-root DIR` to read
+`DIR/processed/model_inputs.parquet` (and the window files the input check
+needs) from somewhere other than the default data directory. Outputs, all
+Git-ignored under `processed/`: `feedforward_grid.csv` (validation-only grid
+results), `feedforward_predictions.parquet`, `feedforward_metrics.csv`
+(per seed), `feedforward_summary.csv` (mean ± std over seeds, plus an
+"always UP" reference row) and `feedforward_config.json`. No model checkpoints
+are saved.
