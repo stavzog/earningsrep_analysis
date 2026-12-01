@@ -176,6 +176,32 @@ and `unknown_speaker_segments`. The split rule is described in `HANDOFF.md` §4.
   have minor issues: `L` 2022 (a call with no operator) shows no analysts, and
   one `PPL` 2019 speaker named `,` is counted as management.
 
+## FinBERT features
+
+```sh
+python scripts/finbert_features.py
+```
+
+- Scored calls: 15,401 (every eligible event plus up to 4 previous calls for
+  the same ticker). Chunks: 1,480,404, median 113 tokens (max 126 plus
+  `[CLS]`/`[SEP]`). Median chunks per call: prepared remarks 36, analyst
+  questions 15, management answers 44.
+- Runtime: about 6 hours on an Apple M3 GPU (`mps`), 45–95 chunks/s depending
+  on power mode and heat.
+- FinBERT label order confirmed: `{0: positive, 1: negative, 2: neutral}`.
+- Output: `data/interim/finbert_features.parquet`, one row per scored call,
+  joined to events by `transcript_row`. All 12,539 eligible events have
+  features (train 9,261, validation 1,258, test 2,020).
+- Empty sections set to 0: 457 eligible events (3.6%) have at least one
+  (analyst questions 439, management answers 204, prepared remarks 14).
+- Previous calls available for eligible events: 4 for 12,099; 3 for 114; 2 for
+  108; 1 for 111; none for 107. Handling these is `HANDOFF.md` §5.3 `[OPEN]`.
+- Checks: every chunk's probabilities sum to 1; all features lie in [0, 1]; no
+  missing values or duplicate chunks.
+- Hand-check: FinBERT reads mild hedging as negative. For example, the most
+  negative `AMGN` 2021 answer chunk (0.51 negative) is cautious about guidance
+  but not bad news.
+
 ## Known limitation
 
 Excluding companies without price history may introduce survivorship bias. The

@@ -50,3 +50,17 @@ python scripts/split_transcript_sections.py
 Writes prepared remarks, analyst questions, and management answers for every
 transcript to the Git-ignored `data/interim/transcript_sections.parquet`, and
 prints summary counts plus 20 sample calls for hand-checking.
+
+## FinBERT sentiment features
+
+```sh
+python -m pip install torch transformers
+python scripts/finbert_features.py
+```
+
+Scores every eligible event's call plus its 4 previous calls with
+`ProsusAI/finbert` (uses the Apple GPU if available). Chunk scores are cached in
+`data/interim/finbert_chunks/`, so an interrupted run resumes where it stopped.
+Writes 15 features per call to `data/interim/finbert_features.parquet`. The full
+run took about 6 hours on an Apple M3 (plugged in, Low Power Mode off).
+Add `--max-calls 50` for a quick test.
