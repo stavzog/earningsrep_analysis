@@ -191,7 +191,94 @@ How to read the results:
 
 Keep comparisons fair: use the same eligible events and splits, and document model configurations and tuning choices.
 
-**[OPEN]** Choose architecture details and a tuning/early-stopping procedure using the validation set. Do not tune against the test set.
+### GRU (C) architecture, tuning and selection rule
+
+Recorded before the multi-seed runs. Validation (2023) only; the 2024–2025
+test split is not loaded during tuning. Caveat: this rule was written after
+the stage-1 single-seed grid had already been run and seen (an earlier
+version of the procedure selected by single-seed validation accuracy), so it
+was fixed in advance of the multi-seed runs and the ablation, not of stage 1.
+
+- **Architecture:** one-layer, unidirectional GRU over the 4 × 16 window,
+  oldest call first. Padded steps are masked (the hidden state is carried over
+  unchanged), and a linear layer on the last hidden state gives one logit.
+- **Training:** Adam, `BCEWithLogitsLoss`, batch size 32, at most 100 epochs,
+  early stopping on validation loss with patience 10; the weights from the
+  best validation-loss epoch are kept. Features are standardized with means
+  and standard deviations from real (unpadded) training calls only.
+- **Grid (12 configurations):** hidden size 8, 16, 32 × learning rate 0.001,
+  0.0003 × weight decay 0, 0.0001.
+- **Stage 1 (screening):** run the full grid with seed 42 and rank
+  configurations by validation loss.
+- **Stage 2 (multi-seed):** rerun the 4 configurations with the lowest stage-1
+  validation loss with seeds 42, 43, 44, 45 and 46. Also rerun hidden 32 /
+  learning rate 0.0003 / weight decay 0.0001, which an earlier single-seed run
+  picked by validation accuracy, if it is not already among the 4.
+- **Selection rule:** choose the configuration with the lowest **mean
+  validation loss** across the 5 seeds. Validation accuracy is reported
+  alongside but is not used to choose. One standard error is the sample
+  standard deviation (n − 1) of the best configuration's 5 validation losses
+  divided by √5. Every configuration whose mean validation loss is within one
+  standard error of the best mean counts as tied, and ties go to the smallest
+  hidden size; if that still leaves a tie, the lower mean validation loss wins.
+- **Checkpoints:** every seed's run of the selected configuration is saved
+  (`winner_seeds/seed_<seed>.pt`) with its full configuration, scaler,
+  feature list and data provenance; `best_model.pt` is the seed-42 run.
+- **Final test evaluation (agreed):** run once, only after A, B and C are all
+  frozen. For each model, evaluate each of its 5 seed models on 2024–2025 and
+  report the mean and standard deviation of test accuracy across seeds (not
+  an ensemble of the five). Nothing is retuned after the test run.
+- **Fairness:** the feedforward models A and B must later be tuned the same
+  way: a 12-configuration grid, the same seeds (42 for screening, 42–46 for
+  the multi-seed stage) and the same selection rule.
+- **Diagnostic, not used for selection:** retrain the selected configuration
+  without `eps_surprise_feature` (15 features per call) with the same 5 seeds
+  and report its validation loss and accuracy next to the full model.
+
+### Feedforward (A, B) architecture and tuning
+
+Recorded before any feedforward training. Validation (2023) only; test
+(2024–2025) rows are filtered out of `model_inputs.parquet` when it is read and
+are never used. Everything not listed here is identical to the GRU rule above.
+
+- **Inputs:** A = the same 16 current-call features the GRU sees for its latest
+  call (`X[:, -1, :]`). B = A plus `tone_change` (17 inputs). Rows are aligned
+  to the `event_id` order of `windows_train.npz` and `windows_validation.npz`,
+  so A, B, C and B0–B3 use exactly the same events in each split; a missing,
+  duplicated or extra event, or a feature/label mismatch with the windows, is
+  an error.
+- **Architecture:** one hidden layer with ReLU, then a linear layer giving one
+  logit. No dropout, like the GRU.
+- **Training, identical to the GRU:** Adam, `BCEWithLogitsLoss`, batch size 32,
+  at most 100 epochs, early stopping on validation loss with patience 10,
+  keeping the best-epoch weights. Each input is standardized with the mean and
+  standard deviation of the training rows only.
+- **Grid (12 configurations):** hidden width 8, 16, 32 × learning rate 0.001,
+  0.0003 × weight decay 0, 0.0001.
+- **Stage 1:** all 12 configurations with seed 42.
+- **Stage 2:** the 4 configurations with the lowest stage-1 validation loss,
+  plus the stage-1 validation-accuracy winner if it is not among them (the GRU
+  also had this extra candidate), each with seeds 42–46. An accuracy tie in
+  stage 1 goes to the lower validation loss.
+- **Selection rule (same as the GRU):** lowest mean validation loss across the
+  5 seeds. Configurations within one standard error of the best (the best
+  configuration's sample standard deviation divided by √5) count as tied; ties
+  go to the smallest hidden width, then the lower mean validation loss.
+  Accuracy is reported but never used to choose.
+- **Diagnostic, not used for selection:** retrain each winner without
+  `eps_surprise_feature` with seeds 42–46.
+- **B3** (logistic regression) stays exactly as specified above; it is not
+  retuned.
+- A, B and C are all implemented in `scripts/train_models.py` (one training
+  loop, scaler, selection rule and set of outputs). The one-time test
+  evaluation is in `scripts/evaluate_test.py`.
+- **Disclosure: A/B test results were seen before this protocol.** An earlier
+  A/B implementation (closed PR #32: an 8-point grid with dropout, seeds 0–4,
+  one configuration shared by A and B) was evaluated on 2024–2025. Its test
+  accuracy was posted on issues #10 and #14 before the shared procedure and
+  the one-time test rule were fixed. That version is superseded: A and B
+  were re-tuned on validation only with the procedure above. The team had
+  still seen their earlier test numbers, and the write-up must say so.
 
 ### Ablations
 
