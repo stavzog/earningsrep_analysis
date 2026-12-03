@@ -1,4 +1,4 @@
-# Share the machine-local raw datasets with Delta's managed checkouts.
-data/raw
+# Share the machine-local datasets with Delta's managed checkouts.
+data
 # python virtual environment
 .venv

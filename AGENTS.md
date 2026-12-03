@@ -36,6 +36,11 @@ implementation, dependencies, or test commands already exist.
 - Do not commit downloaded transcripts, stock-price data, intermediate or
   processed datasets, model outputs, checkpoints, caches, credentials, or
   other private data. Keep local data in the ignored project data directories.
+- **Results-only exception:** Curated research results in `results/` may be
+  committed, including metric tables, plots, selection records, experiment
+  logs, and concise provenance. This exception does not allow model
+  checkpoints or weights, per-epoch training histories, datasets, or
+  event-level predictions to be committed.
 - Preserve the time-based evaluation split and avoid look-ahead leakage. Fit
   preprocessing, feature transformations, and other learned parameters using
   training data only, as specified in `HANDOFF.md`.

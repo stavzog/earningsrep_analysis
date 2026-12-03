@@ -1,0 +1,8 @@
+{
+  "data_dir": "<local> Support/Delta/worktrees/q655v2net6sx/earningsrep_analysis/data/processed",
+  "dataset_builder_commit": "fd7b4c3",
+  "test_events": 2020,
+  "test_up": 1013,
+  "created_utc": "2026-12-01T13:36:42+00:00",
+  "std": "sample standard deviation across seeds (ddof=1)"
+}

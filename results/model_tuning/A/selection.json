@@ -1,0 +1,122 @@
+{
+  "winner": {
+    "hidden_size": 16,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0
+  },
+  "lowest_mean_validation_loss": {
+    "hidden_size": 16,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0
+  },
+  "one_se": 0.0015467476753561,
+  "tie_threshold": 0.6700720406093857,
+  "tied_configs": [
+    {
+      "hidden_size": 16,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001
+    },
+    {
+      "hidden_size": 16,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0
+    },
+    {
+      "hidden_size": 16,
+      "learning_rate": 0.0003,
+      "weight_decay": 0.0
+    },
+    {
+      "hidden_size": 16,
+      "learning_rate": 0.0003,
+      "weight_decay": 0.0001
+    }
+  ],
+  "excluded_incomplete": [],
+  "rule": "lowest mean validation loss across seeds; configurations within one standard error (sample std / sqrt(n) of the best configuration) are tied and go to the smallest hidden size, then the lower mean validation loss; validation accuracy is reported but not used",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "candidates": [
+    {
+      "hidden_size": 16,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001
+    },
+    {
+      "hidden_size": 16,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0
+    },
+    {
+      "hidden_size": 16,
+      "learning_rate": 0.0003,
+      "weight_decay": 0.0
+    },
+    {
+      "hidden_size": 16,
+      "learning_rate": 0.0003,
+      "weight_decay": 0.0001
+    }
+  ],
+  "provenance": {
+    "data_dir": "<local> Support/Delta/worktrees/q655v2net6sx/earningsrep_analysis/data/processed",
+    "dataset_builder_commit": "fd7b4c3",
+    "data_sha256": {
+      "train": "8a234600c9836eb02badce2a27924b404aecdcf4b96c59f7ce3aa52fdae68b52",
+      "validation": "3ac787db7936623850d6ddce8ff2e7c8d9bdd4933475541c230039f00c82966d",
+      "inputs": "ef40179d782a5e02c3a9a4c6fc1df51ed75649316bae0c5d56a747c9506bf987"
+    },
+    "training_code_commit": "2cc9ea8",
+    "training_code_dirty": false,
+    "command": [
+      "train_models.py",
+      "--model",
+      "A",
+      "--stage",
+      "rerun",
+      "--data-dir",
+      "<local> Support/Delta/worktrees/q655v2net6sx/earningsrep_analysis/data/processed",
+      "--dataset-commit",
+      "fd7b4c3"
+    ],
+    "created_utc": "2026-12-01T13:29:45+00:00",
+    "torch": "2.8.0",
+    "test_split_loaded": false,
+    "model": "A",
+    "feature_names": [
+      "prepared_remarks_mean_positive",
+      "prepared_remarks_mean_negative",
+      "prepared_remarks_mean_neutral",
+      "prepared_remarks_std_net_tone",
+      "prepared_remarks_negative_share",
+      "analyst_questions_mean_positive",
+      "analyst_questions_mean_negative",
+      "analyst_questions_mean_neutral",
+      "analyst_questions_std_net_tone",
+      "analyst_questions_negative_share",
+      "management_answers_mean_positive",
+      "management_answers_mean_negative",
+      "management_answers_mean_neutral",
+      "management_answers_std_net_tone",
+      "management_answers_negative_share",
+      "eps_surprise_feature"
+    ],
+    "events_checked": {
+      "test": "not loaded",
+      "train": {
+        "events": 9261,
+        "events_features_labels_match_windows": true
+      },
+      "validation": {
+        "events": 1258,
+        "events_features_labels_match_windows": true
+      }
+    }
+  }
+}
