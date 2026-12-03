@@ -8,7 +8,16 @@ Each model is scored with each of its 5 saved seed models
 (outputs/model_tuning/<model>/winner_seeds/); the reported result is the mean
 and sample standard deviation of test accuracy across seeds (HANDOFF.md
 section 7). Nothing is trained or tuned here. The script refuses to overwrite
-an existing result so the test set is evaluated only once.
+an existing result in the selected output directory so the test set is not
+accidentally evaluated twice in the normal workflow.
+
+The evaluator checks only the number of seed_*.pt files, not their seed IDs or
+whether they came from the same rerun. train_models.py overwrites checkpoints
+for the requested seeds but does not remove files for omitted seeds. Repeating
+the default rerun (seeds 42-46) overwrites the expected files; a custom seed
+list can leave stale files, which may be included if the directory still has
+five checkpoints. If using custom seeds, remove the model's winner_seeds
+directory before rerunning and evaluating.
 """
 
 import argparse
