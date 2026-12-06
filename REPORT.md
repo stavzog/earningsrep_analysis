@@ -101,18 +101,13 @@ small to detect here.
 
 ### Success criterion
 
-> **[OPEN]** `HANDOFF.md` §8 says the deck's goal is to "outperform the
-> baseline models on unseen data", but the team has not agreed which
-> comparison defines success. The answer depends on that choice:
->
-> | If success means beating… | Result |
-> |---|---|
-> | chance or always-UP (50%) | Yes, clearly |
-> | the EPS rule B1 (57.0%) | Yes, by 2–4 points (no paired test) |
-> | the best baseline B3 (59.0%) | Not clearly: +0.1 to +1.8 points, within noise |
-> | B, for the GRU (C > B) | No: C ≈ B |
->
-> Fill this in once the team decides, and update `HANDOFF.md` §8.
+The team defined success as **beating the EPS rule (B1, 57.0% test)**
+(`HANDOFF.md` §8). **By that standard the project succeeded:**
+- A, B and C beat B1 by 2.1, 3.4 and 3.8 points.
+- No paired significance test was run.
+
+For context, the networks do not clearly beat logistic regression (B3, 59.0%).
+The GRU does not beat B.
 
 ## Disclosures
 
@@ -159,7 +154,8 @@ small to detect here.
 ## Conclusion
 
 Earnings-call sentiment plus EPS predicts next-day direction relative to RSP
-at about 60% accuracy on 2024–2025, clearly above chance. Most of that comes
+at about 60% accuracy on 2024–2025. That is clearly above chance and above the
+EPS rule, which meets the success criterion. Much of the accuracy comes
 from EPS. The explicit tone-change input appears to help modestly (B > A, not
 tested for significance). Reading the last four calls with a GRU adds nothing
 detectable beyond that single input (C ≈ B). This fits the project's stated

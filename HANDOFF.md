@@ -290,7 +290,7 @@ Any additional ablations are **[OPEN]** and should be scoped after the core deck
 
 - Primary metric: **directional accuracy** on the 2024–2025 test set.
 - Compare all models on the same held-out test examples.
-- The deck's success criterion is to outperform the baseline models on unseen data. **[OPEN]** Define which comparisons constitute success and whether secondary metrics or uncertainty estimates are required.
+- The deck's success criterion is to outperform the baseline models on unseen data. **Decided:** success means beating the EPS rule (B1) on test accuracy. Results are in [`REPORT.md`](REPORT.md).
 - Report class balance and per-model test accuracy so results can be interpreted in context.
 
 ---
