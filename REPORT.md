@@ -135,6 +135,16 @@ recall and fewer false-UP predictions, but lower UP recall and more missed-UP
 predictions. This is a descriptive tradeoff, not evidence of a reliable
 improvement.
 
+The immediate explanation for the recall gap is that the models predict UP
+more often than UP occurs: 58–61% of predictions are UP, versus 50.1% actual UP
+events. At the fixed 0.5 decision threshold, this UP-leaning operating point
+produces both higher UP recall and more false-UP errors. The always-UP baseline
+illustrates the limitation: it has 100% UP recall but 0% DOWN recall. So higher
+UP recall alone does not show that the models learned UP events better. These
+aggregate metrics cannot tell why the model scores lean UP; we did not retain
+event-level scores or analyze errors by features, so we cannot attribute the
+pattern to EPS, tone or another specific input.
+
 Per-seed counts are in
 [`results/model_tuning/test_confusion_by_seed.csv`](results/model_tuning/test_confusion_by_seed.csv).
 The CSV contains aggregate counts, not event-level predictions. The confusion
