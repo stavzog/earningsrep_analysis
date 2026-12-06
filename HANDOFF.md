@@ -1,16 +1,34 @@
-# Project Handoff: Earnings Call Tone and Next-Day Market Performance
+# Project Handoff: Earnings-call Tone and Relative Stock Returns
 
-Context for the coding agent. This is a university ML class project. The current pitch deck is the source of truth for the revised project direction. Decisions that still need team agreement are marked **[OPEN]**; details to confirm from the data or tools are marked **[VERIFY]**. Do not silently turn open questions into assumptions.
+This handoff records the agreed study design and implemented modeling protocol
+for this university project. See [`README.md`](README.md) for an overview,
+[`REPRODUCING.md`](REPRODUCING.md) for commands,
+[`DATA_INVENTORY.md`](DATA_INVENTORY.md) for the data snapshot, and
+[`EXPERIMENTS.md`](EXPERIMENTS.md) for results and experiment history.
 
 ---
 
 ## 1. Research question
 
-**Can shifts in management's tone between earnings calls predict whether a stock beats the market on the next relevant trading day?**
+**Can shifts in management's tone between earnings calls predict whether a stock beats the market on the event session assigned to the call?**
 
 Formal objective: use earnings-call language and tone features to predict whether the company's stock return is higher or lower than the market benchmark's return on the event trading day. Compare a current-call feedforward model, a feedforward model with an explicit tone-change input, and a GRU that reads a sequence of recent calls.
 
-Expected outcome: direction is hard to predict because markets are efficient. A modest result is acceptable; the priority is a clean, fair comparison using the same examples and chronological splits (§7–8).
+### Prior hypotheses
+
+These hypotheses were formed at the beginning of the project, before any
+results were observed:
+
+1. We expected modest directional accuracy, in the low 50s, because
+   market-relative return direction is difficult to predict.
+2. We expected the feedforward model with an explicit change in management's
+   tone between consecutive calls (B) to outperform the current-call model (A).
+3. We expected the GRU over the four most recent calls (C) to outperform B,
+   which already includes an explicit tone-change input.
+
+The target is market-relative direction on the event session, not the stock's
+absolute next-day direction. Results and how they compare with these hypotheses
+are in [`REPORT.md`](REPORT.md).
 
 ---
 
@@ -23,7 +41,6 @@ Expected outcome: direction is hard to predict because markets are efficient. A 
 | Market benchmark | `yfinance` ticker `RSP` (equal-weight S&P 500 ETF) | Compare the stock return with RSP's return |
 | EPS actual vs. estimate | `yfinance` `Ticker.get_earnings_dates(limit=...)` → `EPS Estimate`, `Reported EPS`, `Surprise(%)` | `limit=100` reaches back to the early 2000s; 98.1% of eligible events match an EPS row (see [`DATA_INVENTORY.md`](DATA_INVENTORY.md#eps-coverage)) |
 | Sentiment model | Hugging Face `ProsusAI/finbert` | Pre-trained and frozen; use chunk-level positive/negative/neutral probabilities |
-| Keyword dictionary | Loughran–McDonald Master Dictionary (Notre Dame SRAF) | Positive / Negative / Uncertainty word lists; role in the model comparison is **[OPEN]** |
 
 ### Transcript dataset schema
 ```
@@ -131,10 +148,6 @@ exclude the event as `suspicious_call_timestamp`.
 - The GRU uses the company's last four calls in chronological order: an input of shape `(4, 16)`.
 - Events with fewer than three previous calls are kept for every model. Their GRU windows are zero-padded at the oldest steps, with a mask marking real calls. Previous calls can be any earlier transcript for the ticker, eligible or not, ordered by corrected call time. EPS is matched to them with the same rule as for events.
 - Any learned preprocessing, such as scaling, must be fitted on training data only.
-
-### 5.4 Loughran–McDonald dictionary
-
-The pitch deck includes Loughran–McDonald word lists as a sentiment resource. **[OPEN]** Confirm its role and features in the planned model/baseline comparison before adding it to the pipeline.
 
 ---
 
@@ -282,7 +295,8 @@ are never used. Everything not listed here is identical to the GRU rule above.
 
 ### Ablations
 
-Any additional ablations are **[OPEN]** and should be scoped after the core deck comparisons are working.
+The completed study includes the specified diagnostic that removes the EPS
+surprise feature. No other ablations are part of the reported comparison.
 
 ---
 
@@ -290,8 +304,19 @@ Any additional ablations are **[OPEN]** and should be scoped after the core deck
 
 - Primary metric: **directional accuracy** on the 2024–2025 test set.
 - Compare all models on the same held-out test examples.
-- The deck's success criterion is to outperform the baseline models on unseen data. **[OPEN]** Define which comparisons constitute success and whether secondary metrics or uncertainty estimates are required.
-- Report class balance and per-model test accuracy so results can be interpreted in context.
+- Report class balance and test accuracy. For neural models, report the mean
+  and sample standard deviation across the five seed models; do not combine
+  their predictions into an ensemble.
+- Freeze all models before evaluating the test set, and do not use test results
+  for model selection or tuning. The test evaluation was run once.
+- **Success criterion:** A, B and C beat the EPS rule (B1) on test accuracy.
+  This project meets that criterion: A, B and C score 59.1%, 60.4% and 60.8%,
+  compared with 57.0% for B1. These differences do not establish statistical
+  significance; no paired test was run.
+- Interpret model differences against the baselines and class balance without
+  treating a small accuracy gap as proof of a reliable improvement. The results
+  are in `EXPERIMENTS.md`; the full findings and limitations are in
+  [`REPORT.md`](REPORT.md).
 
 ---
 
@@ -311,31 +336,23 @@ Any additional ablations are **[OPEN]** and should be scoped after the core deck
 
 ---
 
-## 11. Suggested repo layout
-```
-data/raw/            # HF parquet, price CSVs (gitignored)
-data/interim/        # sections.parquet, finbert_chunks.parquet, labels.parquet
-data/processed/      # features.parquet, windows_{train,val,test}.npz
-src/
-  load_transcripts.py
-  prices.py          # yfinance download + caching, ticker mapping
-  labels.py          # event-day logic and stock-versus-RSP return labels
-  sections.py        # prepared remarks / analyst Q / mgmt A split
-  finbert_features.py
-  lm_features.py
-  windows.py
-  models.py          # MLP, GRU
-  train.py / evaluate.py
-notebooks/           # EDA, sanity checks, figures
-config.yaml          # thresholds, windows, dates, seeds
-```
-Set random seeds, cache every expensive step, and log the counts at each filter step.
+## 11. Repository guide
+
+- `scripts/` contains the data download, event-label, transcript-section,
+  feature, dataset-building, training, evaluation, and results-export scripts.
+- `tests/` contains the unit tests. Run them with the command in
+  `REPRODUCING.md`.
+- Local data and intermediate run outputs are kept in Git-ignored `data/` and
+  `outputs/` directories. Curated experiment artifacts are in `results/`.
+- `README.md` gives the project overview. `REPRODUCING.md` documents the
+  pipeline and commands. `DATA_INVENTORY.md` describes the current data
+  snapshot. `EXPERIMENTS.md` records results and past runs; `REPORT.md`
+  interprets the findings and limitations.
 
 ---
 
 ## 12. Literature (for the comments and report)
-- Price, Doran, Peterson & Bliss (2012). Earnings conference calls and stock returns: the incremental informativeness of textual tone. *Journal of Banking & Finance* 36. (Dictionary tone in the Q&A predicts returns, but each call is scored on its own)
-- Loughran & McDonald (2011). When is a liability not a liability? *Journal of Finance*. (Finance-specific dictionary)
+- Price, Doran, Peterson & Bliss (2012). Earnings conference calls and stock returns: the incremental informativeness of textual tone. *Journal of Banking & Finance* 36.
 - Ebrahim (2019). LSTM on earnings calls, Stanford CS230. (About 50% accuracy, single calls, raw text)
 - Matsumoto, Pronk & Roelofsen (2011), *The Accounting Review*. (The Q&A section is more informative)
 - Cohen, Malloy & Nguyen (2020). Lazy Prices, *Journal of Finance*. (Changes in company text matter)

@@ -195,7 +195,8 @@ python scripts/finbert_features.py
 - Empty sections set to 0: 457 eligible events (3.6%) have at least one
   (analyst questions 439, management answers 204, prepared remarks 14).
 - Previous calls available for eligible events: 4 for 12,099; 3 for 114; 2 for
-  108; 1 for 111; none for 107. Handling these is `HANDOFF.md` §5.3 `[OPEN]`.
+  108; 1 for 111; none for 107. Events with shorter histories are kept and
+  zero-padded at the oldest GRU-window steps, as described in `HANDOFF.md` §5.3.
 - Checks: every chunk's probabilities sum to 1; all features lie in [0, 1]; no
   missing values or duplicate chunks.
 - Hand-check: FinBERT reads mild hedging as negative. For example, the most
