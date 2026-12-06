@@ -2,7 +2,7 @@
 
 Run once, after all three models have been tuned with train_models.py:
 
-    python scripts/evaluate_test.py --dataset-commit fd7b4c3
+    python scripts/evaluate_test.py
 
 Each model is scored with each of its 5 saved seed models
 (outputs/model_tuning/<model>/winner_seeds/); the reported result is the mean
@@ -70,7 +70,6 @@ def main(argv=None):
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-dir", type=Path, default=tm.DATA_DIR)
     parser.add_argument("--output-dir", type=Path, default=tm.OUTPUT_DIR)
-    parser.add_argument("--dataset-commit", default="unknown")
     args = parser.parse_args(argv)
 
     out_csv = args.output_dir / "test_results.csv"
@@ -114,7 +113,6 @@ def main(argv=None):
     summary.to_csv(args.output_dir / "test_summary.csv", index=False)
     tm.write_json(args.output_dir / "test_run_info.json", {
         "data_dir": str(args.data_dir.resolve()),
-        "dataset_builder_commit": args.dataset_commit,
         "test_events": int(len(y)), "test_up": int(y.sum()),
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "std": "sample standard deviation across seeds (ddof=1)",

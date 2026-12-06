@@ -40,7 +40,7 @@ class ExportPathScrubTests(unittest.TestCase):
 
     def test_preserves_non_path_metadata(self):
         payload = {
-            "dataset_builder_commit": "fd7b4c3",
+            "training_code_commit": "abc1234",
             "command": ["train_models.py", "--model", "C"],
         }
 

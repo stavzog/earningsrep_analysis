@@ -2,12 +2,15 @@
 
 ## Project context
 
-This is a university ML project exploring whether the language and tone changes
-in earnings-call transcripts can predict stock returns. All project details appear in [`HANDOFF.md`](HANDOFF.md). Read it before making project or modeling decisions.
+This university ML project studies whether earnings-call tone helps predict
+whether a stock outperforms the equal-weight S&P 500 ETF (RSP) on the event
+trading day. Read [`HANDOFF.md`](HANDOFF.md) for the study protocol,
+[`DATA_INVENTORY.md`](DATA_INVENTORY.md) for the data snapshot, and
+[`EXPERIMENTS.md`](EXPERIMENTS.md) for results and experiment history.
 
-The repository contains project documentation and GitHub workflow
-templates. Inspect the files and available tooling before assuming that a model
-implementation, dependencies, or test commands already exist.
+The implemented data, feature, and modeling pipeline is in `scripts/`, with
+tests in `tests/`. Follow [`REPRODUCING.md`](REPRODUCING.md) for setup, run
+order, and test commands. Do not assume dependencies are installed.
 
 ## Working from issues
 
@@ -16,15 +19,16 @@ implementation, dependencies, or test commands already exist.
 - Use the feature, experiment, or chore issue template that matches the work.
 - If an issue conflicts with `HANDOFF.md`, or depends on an `[OPEN]` or
   `[VERIFY]` item, surface the conflict or question before proceeding.
-- do not  silently choose an answer.
+- Do not silently choose an answer.
 - Use a topic branch and a pull request targeting `main`. Link the issue with
-  `Closes #<issue-number>`. Do not push directly to `main`; request review from  someone other than the PR author.
+  `Closes #<issue-number>`. Do not push directly to `main`; request review from
+  someone other than the PR author.
 - Report files changed, checks run and their outcomes, and any checks not run.
   Do not claim a test or experiment passed unless it was actually run.
 
 ## Agent Behavior and Guidelines
 
-# GLOBAL AGENT BEHAVIOR & RULES
+### GLOBAL AGENT BEHAVIOR & RULES
 
 1. **READ-ONLY BY DEFAULT:** Do not be overly eager to implement. If the user asks you to "read", "review", "brainstorm", or "familiarize" yourself with a project or file, you must ONLY read and discuss. Do NOT start writing code or implementing features you see.
 2. **IGNORE PENDING TASKS:** If you see a "TODO" or "Pending Tasks" list in a markdown file or codebase, acknowledge it, but DO NOT execute any of the tasks unless explicitly commanded to do so.
@@ -34,13 +38,13 @@ implementation, dependencies, or test commands already exist.
 ## Data and research safeguards
 
 - Do not commit downloaded transcripts, stock-price data, intermediate or
-  processed datasets, model outputs, checkpoints, caches, credentials, or
-  other private data. Keep local data in the ignored project data directories.
-- **Results-only exception:** Curated research results in `results/` may be
-  committed, including metric tables, plots, selection records, experiment
-  logs, and concise provenance. This exception does not allow model
-  checkpoints or weights, per-epoch training histories, datasets, or
-  event-level predictions to be committed.
+  processed datasets, caches, credentials, or other private data. Keep local
+  data in the ignored project data directories.
+- Curated research results in `results/` may be committed, including metric
+  tables, plots, selection records, experiment logs, and concise provenance.
+  Model weights and checkpoints used for reported experiments may also be
+  committed there with their configuration and provenance. Do not commit
+  per-epoch training histories, datasets, or event-level predictions.
 - Preserve the time-based evaluation split and avoid look-ahead leakage. Fit
   preprocessing, feature transformations, and other learned parameters using
   training data only, as specified in `HANDOFF.md`.
@@ -49,7 +53,8 @@ implementation, dependencies, or test commands already exist.
 
 ## Commands and dependencies
 
-No project-specific install, run, or test commands are established yet. Inspect
-the repository for the current source of truth before running commands; when
-adding a development workflow, document the verified commands in the project
-documentation rather than guessing.
+Use the commands and dependency notes in `REPRODUCING.md`. The end-to-end pipeline
+downloads data and runs model code that may require substantial time and
+resources; do not run it unless requested. The documented unit-test command is
+`python -m unittest discover -s tests -v`. When changing the workflow, update
+`REPRODUCING.md` and report which checks were actually run.

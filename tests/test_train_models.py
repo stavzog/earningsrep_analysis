@@ -77,7 +77,7 @@ class PipelineTests(unittest.TestCase):
 
     def run_stage(self, model, stage, *extra):
         argv = ["--model", model, "--stage", stage, "--data-dir", str(self.data_dir),
-                "--output-dir", str(self.out_dir), "--dataset-commit", "abc1234", *extra]
+                "--output-dir", str(self.out_dir), *extra]
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             tm.main(argv)
 
@@ -117,7 +117,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(best["seed"], 7)
         self.assertGreaterEqual(best["best_epoch"], 1)
         self.assertEqual(best["feature_names"], FEATURES)
-        self.assertEqual(best["provenance"]["dataset_builder_commit"], "abc1234")
+        self.assertNotIn("dataset_builder_commit", best["provenance"])
         self.assertEqual(best["provenance"]["data_dir"], str(self.data_dir.resolve()))
         tm.MaskedGRUClassifier(16, config["hidden_size"]).load_state_dict(best["model_state_dict"])
         for seed in (7, 8):
