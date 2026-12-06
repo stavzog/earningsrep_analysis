@@ -5,6 +5,7 @@ current. Add a row for every new run. Validation is 2023 (1,258 events) and
 test is 2024–2025 (2,020 events, 50.1% UP). Detailed outputs for the current
 models are in [`results/model_tuning/`](results/model_tuning/), and the
 procedure is in [`HANDOFF.md`](HANDOFF.md) §7.
+The full interpretation and limitations are in [`REPORT.md`](REPORT.md).
 
 ## Current results
 
@@ -27,8 +28,24 @@ What the results show:
   beyond the explicit tone-change input.
 - **B > A by 1.3 points.** The gap is consistent across seeds but similar in
   size to the sampling noise, and no paired significance test was run.
-- **EPS carries most of the signal.** Removing it lowers validation accuracy
-  by 4–5 points for every model.
+- **EPS carries much of the signal.** Removing it lowers validation accuracy
+  by 4.8 (A), 3.9 (B) and 2.5 (C) points.
+
+## Figures
+
+- [Test accuracy for baselines and neural models](figures/test_accuracy_baselines_models.png)
+- [Validation accuracy with and without EPS surprise](figures/validation_accuracy_eps_ablation.png)
+
+The plotting scripts are alongside the figures in `figures/`. Run either from
+the repository root:
+
+```sh
+python figures/plot_test_accuracy_baselines_models.py
+python figures/plot_validation_accuracy_eps_ablation.py
+```
+
+They read the curated results in `results/model_tuning/`; they do not retrain or
+evaluate models.
 
 ## Log
 
@@ -49,5 +66,5 @@ Notes:
 - **Baseline numbers:** taken from PR #31. The PR #32 branch reported slightly
   different baseline numbers (for example, B3 test 58.8%); the cause hasn't
   been checked.
-- **Reproducing:** commands are in [`README.md`](README.md). After a new
+- **Reproducing:** commands are in [`REPRODUCING.md`](REPRODUCING.md). After a new
   run, `python scripts/export_results.py` refreshes `results/model_tuning/`.
