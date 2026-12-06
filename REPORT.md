@@ -113,6 +113,34 @@ useless; any additional signal is too small to detect here.
 - **The models lean UP.** They predict UP for 58–61% of test events, while
   only 50.1% are UP.
 
+### Error analysis
+
+For neural models A, B and C, the saved per-seed accuracy and predicted-UP
+rates, together with the test-set class counts, allow the confusion counts to
+be reconstructed without running the models again. The table shows the mean
+counts and class recall across the five separately evaluated seed models; it is
+not an ensemble.
+
+| Model | TN | FP | FN | TP | DOWN recall | UP recall |
+|---|---:|---:|---:|---:|---:|---:|
+| A | 488.0 | 519.0 | 306.8 | 706.2 | 48.5% | 69.7% |
+| B | 503.0 | 504.0 | 295.6 | 717.4 | 50.0% | 70.8% |
+| C | 532.2 | 474.8 | 317.8 | 695.2 | 52.9% | 68.6% |
+
+Here, TN means an actual DOWN predicted DOWN; FP, an actual DOWN predicted UP;
+FN, an actual UP predicted DOWN; and TP, an actual UP predicted UP. All three
+models have higher UP recall than DOWN recall, and make more false-UP
+predictions than missed-UP predictions. Compared with B, C has higher DOWN
+recall and fewer false-UP predictions, but lower UP recall and more missed-UP
+predictions. This is a descriptive tradeoff, not evidence of a reliable
+improvement.
+
+Per-seed counts are in
+[`results/model_tuning/test_confusion_by_seed.csv`](results/model_tuning/test_confusion_by_seed.csv).
+The CSV contains aggregate counts, not event-level predictions. The confusion
+counts are derived from the saved test metrics; no additional inference or model
+selection was performed.
+
 ### Success criterion
 
 The team defined success as beating the EPS rule (B1, 57.0% test accuracy).
