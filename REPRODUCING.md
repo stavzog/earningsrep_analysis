@@ -136,6 +136,20 @@ The export includes curated tables, plots, selection records, provenance, and
 the saved seed checkpoints. Per-epoch histories, datasets, and event-level
 predictions remain uncommitted.
 
+## 10. Derive aggregate test confusion counts
+
+After the curated test results are available, run:
+
+```sh
+python scripts/summarize_test_confusion.py
+```
+
+This reads only `results/model_tuning/test_results.csv` and
+`results/model_tuning/test_run_info.json`. It derives one confusion matrix per
+saved seed model and writes
+`results/model_tuning/test_confusion_by_seed.csv`. It does not load test data,
+rerun inference, or produce event-level predictions.
+
 The assignment also requires copies of result figures in the top-level
 `figures/` folder. If training figures are regenerated, copy the updated
 `winner_loss_curves.png` from each model's `results/model_tuning/<model>/`

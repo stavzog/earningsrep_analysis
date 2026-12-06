@@ -30,6 +30,11 @@ What the results show:
   size to the sampling noise, and no paired significance test was run.
 - **EPS carries much of the signal.** Removing it lowers validation accuracy
   by 4.8 (A), 3.9 (B) and 2.5 (C) points.
+- The class-level error analysis is in [`REPORT.md`](REPORT.md#error-analysis);
+  per-seed confusion counts are in
+  [`results/model_tuning/test_confusion_by_seed.csv`](results/model_tuning/test_confusion_by_seed.csv).
+  They are derived from saved test metrics and do not rerun inference. To
+  regenerate the CSV, run `python scripts/summarize_test_confusion.py`.
 
 ## Figures
 
