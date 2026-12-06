@@ -2,9 +2,9 @@
 
 Run from the project root after scripts/build_model_datasets.py:
 
-    python scripts/train_models.py --model C --stage grid --dataset-commit fd7b4c3
-    python scripts/train_models.py --model C --stage rerun --dataset-commit fd7b4c3
-    python scripts/train_models.py --model C --stage ablation --dataset-commit fd7b4c3
+    python scripts/train_models.py --model C --stage grid
+    python scripts/train_models.py --model C --stage rerun
+    python scripts/train_models.py --model C --stage ablation
 
 and the same for --model A and --model B (HANDOFF.md section 7).
 
@@ -378,7 +378,6 @@ def provenance(args):
     data_dir = args.data_dir.resolve()
     return {
         "data_dir": str(data_dir),
-        "dataset_builder_commit": args.dataset_commit,
         "data_sha256": {name: hashlib.sha256((data_dir / f).read_bytes()).hexdigest()
                         for name, f in files.items()},
         "training_code_commit": git("rev-parse", "--short", "HEAD"),
@@ -512,8 +511,6 @@ def parse_args(argv=None):
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR,
                         help="outputs go to <output-dir>/<model>/")
-    parser.add_argument("--dataset-commit", default="unknown",
-                        help="commit of build_model_datasets.py that built the data")
     parser.add_argument("--seeds", type=int, nargs="+",
                         help="default: 42 for grid, 42-46 otherwise")
     parser.add_argument("--top-k", type=int, default=TOP_K)
