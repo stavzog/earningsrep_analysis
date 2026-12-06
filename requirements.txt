@@ -1,0 +1,12 @@
+# Runtime dependencies for the data pipeline, models, tests, and figures.
+datasets
+exchange-calendars
+lxml
+matplotlib
+numpy
+pandas
+pyarrow
+scikit-learn
+torch
+transformers
+yfinance

@@ -2,7 +2,12 @@
 
 This guide describes how to rebuild the data and rerun the models. Run commands
 from the repository root. Shell loops below use POSIX syntax (macOS, Linux, or
-WSL). Install dependencies in the Python environment used for the project.
+WSL). Install the project dependencies in the Python environment used for the
+project:
+
+```sh
+python -m pip install -r requirements.txt
+```
 
 Raw data, intermediate files, and run outputs are stored in Git-ignored
 directories. Do not commit these datasets or event-level predictions.
@@ -10,7 +15,6 @@ directories. Do not commit these datasets or event-level predictions.
 ## 1. Download raw data
 
 ```sh
-python -m pip install datasets pandas yfinance pyarrow
 python scripts/download_raw_data.py
 ```
 
@@ -19,12 +23,6 @@ includes RSP and requests prices from 2013-12-01 up to (but not including)
 2025-06-01.
 
 ## 2. Prepare event labels and EPS features
-
-Install the label-stage dependencies:
-
-```sh
-python -m pip install exchange-calendars yfinance lxml
-```
 
 Download EPS history before preparing event labels. The label script uses
 Yahoo earnings times to correct implausible transcript timestamps.
@@ -52,7 +50,6 @@ each transcript to `data/interim/transcript_sections.parquet`.
 ## 4. Extract FinBERT features
 
 ```sh
-python -m pip install torch transformers
 python scripts/finbert_features.py
 ```
 
@@ -79,7 +76,6 @@ scaling; learned transformations must be fit on the training split only.
 ## 6. Run the baselines
 
 ```sh
-python -m pip install scikit-learn
 python scripts/run_baselines.py
 ```
 
@@ -89,7 +85,6 @@ writes predictions, metrics, and configuration under `data/processed/`.
 ## 7. Tune models A, B, and C
 
 ```sh
-python -m pip install torch pandas matplotlib
 for model in C A B; do
   for stage in grid rerun ablation; do
     python scripts/train_models.py \
