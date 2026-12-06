@@ -167,8 +167,7 @@ The GRU does not clearly beat B.
    chosen hidden size 32 instead of 16.
 3. **The baseline numbers differ slightly between PRs.** PR #32 reported
    slightly different baseline numbers from PR #31 (for example, B3 test
-   accuracy 58.8% vs 59.0%). This report cites PR #31. The cause has not been
-   investigated.
+   accuracy 58.8% vs 59.0%). This report cites PR #31.
 
 ## Limitations
 
