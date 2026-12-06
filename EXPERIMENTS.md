@@ -27,8 +27,8 @@ What the results show:
   beyond the explicit tone-change input.
 - **B > A by 1.3 points.** The gap is consistent across seeds but similar in
   size to the sampling noise, and no paired significance test was run.
-- **EPS carries most of the signal.** Removing it lowers validation accuracy
-  by 4–5 points for every model.
+- **EPS carries much of the signal.** Removing it lowers validation accuracy
+  by 4.8 (A), 3.9 (B) and 2.5 (C) points.
 
 ## Log
 
